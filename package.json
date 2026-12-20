@@ -1,0 +1,62 @@
+{
+  "name": "s42-agent-core",
+  "version": "0.1.0",
+  "description": "Agentes con Code Mode para Bun: el modelo escribe TypeScript que corre en un sandbox con fetch interceptado / Code Mode agents for Bun.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "author": {
+    "name": "César Casas / Stock42",
+    "url": "https://cesarcasas.com"
+  },
+  "homepage": "https://github.com/stock42/s42-agent-core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stock42/s42-agent-core.git"
+  },
+  "module": "src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "s42-monitor": "bin/s42-monitor.ts"
+  },
+  "files": [
+    "src",
+    "bin",
+    "examples",
+    "README.md",
+    "README.es.md",
+    "docs",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p .",
+    "bateria": "bun redteam/bateria.ts",
+    "monitor": "bun bin/s42-monitor.ts"
+  },
+  "dependencies": {
+    "openai": "^7.77.0",
+    "quickjs-emscripten": "^0.32.0",
+    "typescript": "6.0.3",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "mongodb": "^7.10.1"
+  },
+  "peerDependenciesMeta": {
+    "mongodb": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "mongodb": "^7.10.1"
+  }
+}

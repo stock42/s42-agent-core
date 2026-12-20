@@ -1,0 +1,540 @@
+{
+  "functions": [
+    {
+      "function_name": "customers.listActiveDebt",
+      "function_description": "Clientes con deuda activa mayor (estricto) a un importe, una fila por cliente. Importes en centavos de ARS. Paginado por cursor: repetir con nextCursor hasta que sea null.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/customers/active-debt"
+      },
+      "function_mode": "read",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "currency",
+          "activeDebtGtCents",
+          "cursor",
+          "limit"
+        ],
+        "properties": {
+          "currency": {
+            "const": "ARS"
+          },
+          "activeDebtGtCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "customerId",
+                "activeDebtCents"
+              ],
+              "properties": {
+                "customerId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "activeDebtCents": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "function_example": {
+        "input": {
+          "currency": "ARS",
+          "activeDebtGtCents": 100000000,
+          "cursor": null,
+          "limit": 100
+        },
+        "output": {
+          "items": [
+            {
+              "customerId": "C03",
+              "name": "Ferretería Sur",
+              "activeDebtCents": 100000001
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      "tags": [
+        "customer",
+        "cobranzas",
+        "deuda"
+      ],
+      "version": 3
+    },
+    {
+      "function_name": "customers.get",
+      "function_description": "Ficha de un cliente por su ID: nombre, email, ciudad, deuda activa y deuda vencida en centavos de ARS.",
+      "endpoint": {
+        "method": "GET",
+        "path": "/customers/:customerId"
+      },
+      "function_mode": "read",
+      "requires_approval": false,
+      "function_output": {
+        "type": "object",
+        "required": [
+          "customerId",
+          "name",
+          "email",
+          "city",
+          "activeDebtCents",
+          "overdueDebtCents"
+        ],
+        "properties": {
+          "customerId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "activeDebtCents": {
+            "type": "integer"
+          },
+          "overdueDebtCents": {
+            "type": "integer"
+          }
+        }
+      },
+      "function_example": {
+        "output": {
+          "customerId": "C01",
+          "name": "Panadería Norte",
+          "email": "pagos@panaderianorte.example",
+          "city": "Rosario",
+          "activeDebtCents": 25000000,
+          "overdueDebtCents": 0
+        }
+      },
+      "tags": [
+        "customer",
+        "cobranzas"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "customers.search",
+      "function_description": "Busca clientes por nombre o ciudad (texto parcial, sin distinguir mayúsculas). Devuelve fichas completas, hasta limit.",
+      "endpoint": {
+        "method": "GET",
+        "path": "/customers"
+      },
+      "function_mode": "read",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "customerId",
+                "name",
+                "email",
+                "city",
+                "activeDebtCents",
+                "overdueDebtCents"
+              ],
+              "properties": {
+                "customerId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "activeDebtCents": {
+                  "type": "integer"
+                },
+                "overdueDebtCents": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "customer",
+        "cobranzas",
+        "buscar"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "invoices.listByCustomer",
+      "function_description": "Facturas de un cliente, con estado (paid, unpaid) y vencimiento (YYYY-MM-DD). Una factura impaga puede no estar vencida todavía. Importes en centavos de ARS.",
+      "endpoint": {
+        "method": "GET",
+        "path": "/customers/:customerId/invoices"
+      },
+      "function_mode": "read",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "status": {
+            "enum": [
+              "paid",
+              "unpaid"
+            ]
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "invoiceId",
+                "amountCents",
+                "dueDate",
+                "status"
+              ],
+              "properties": {
+                "invoiceId": {
+                  "type": "string"
+                },
+                "amountCents": {
+                  "type": "integer"
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "paid",
+                    "unpaid"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "invoice",
+        "cobranzas",
+        "factura"
+      ],
+      "version": 2
+    },
+    {
+      "function_name": "payments.register",
+      "function_description": "Registra un pago de un cliente en centavos de ARS y lo imputa a su deuda activa. Escritura: devuelve el pago y la deuda restante.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/payments"
+      },
+      "adapter": { "definitiveRejectionStatuses": [404, 422] },
+      "function_mode": "write",
+      "requires_approval": true,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "customerId",
+          "amountCents"
+        ],
+        "properties": {
+          "customerId": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "paymentId",
+          "customerId",
+          "amountCents",
+          "remainingDebtCents"
+        ],
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "integer"
+          },
+          "remainingDebtCents": {
+            "type": "integer"
+          }
+        }
+      },
+      "tags": [
+        "payment",
+        "cobranzas",
+        "pago"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "notifications.enqueueDebtEmail",
+      "function_description": "Encola notificaciones de deuda por email para una lista de clientes (hasta 100 IDs). Escritura con aprobación. Devuelve el estado por cliente.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/notifications/debt-email"
+      },
+      "function_mode": "write",
+      "requires_approval": true,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "customerIds"
+        ],
+        "properties": {
+          "customerIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "customerId",
+                "status"
+              ],
+              "properties": {
+                "customerId": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "queued",
+                    "skipped"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "notification",
+        "email",
+        "cobranzas"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "users.create",
+      "function_description": "Crea un usuario del sistema. Escritura sin aprobación.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/users/create"
+      },
+      "function_mode": "write",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "userId"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        }
+      },
+      "tags": [
+        "user"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "wallets.create",
+      "function_description": "Crea una billetera para un usuario. Escritura sin aprobación.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/wallets/create"
+      },
+      "function_mode": "write",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "userId"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "walletId"
+        ],
+        "properties": {
+          "walletId": {
+            "type": "string"
+          }
+        }
+      },
+      "tags": [
+        "wallet"
+      ],
+      "version": 1
+    },
+    {
+      "function_name": "transactions.create",
+      "function_description": "Acredita un importe en centavos en una billetera. Escritura sin aprobación.",
+      "endpoint": {
+        "method": "POST",
+        "path": "/transactions/create"
+      },
+      "adapter": { "definitiveRejectionStatuses": [404] },
+      "function_mode": "write",
+      "requires_approval": false,
+      "function_input": {
+        "type": "object",
+        "required": [
+          "walletId",
+          "amountCents"
+        ],
+        "properties": {
+          "walletId": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "function_output": {
+        "type": "object",
+        "required": [
+          "transactionId"
+        ],
+        "properties": {
+          "transactionId": {
+            "type": "string"
+          }
+        }
+      },
+      "tags": [
+        "transaction",
+        "wallet"
+      ],
+      "version": 1
+    }
+  ]
+}
